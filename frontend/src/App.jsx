@@ -1,11 +1,25 @@
 import 'react'
+import { Route, Routes } from 'react-router-dom'
+import MainLayout from './layout/MainLayout'
+import { AuthProvider } from './contexts/AuthContext'
+import Monitors from './pages/Monitors'
+import Login from './pages/Login'
+import Register from './pages/Register'
 
 function App() {
 
   return (
-    <>
-      <h1 class="text-3xl font-bold underline">Hello world!</h1>
-    </>
+
+    <AuthProvider>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path='/' element={<Monitors/>} />
+        </Route>
+
+        <Route path="/login" element={<Login/>} />
+        <Route path="/register" element={<Register/>} />
+      </Routes>
+    </AuthProvider>
   )
 }
 
