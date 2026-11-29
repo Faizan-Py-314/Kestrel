@@ -4,11 +4,11 @@ import Sidebar from '../components/Sidebar'
 
 function MainLayout() {
   return (
-    <div className="flex w-screen h-screen">
+    <div className="flex h-screen w-screen overflow-hidden">
       <Sidebar />
-      <div className="w-full bg-[#0A0A0A] text-white">
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden bg-[#0A0A0A] text-white">
         <Navbar />
-        <main>
+        <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
