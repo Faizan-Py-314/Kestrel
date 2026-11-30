@@ -1,4 +1,6 @@
 import { useState } from "react";
+import IncidentDetailsModal from "../components/IncidentDetailsModal";
+import AddUpdateModal from "../components/AddUpdateModal";
 
 const INCIDENT_STATUS = {
    investigating: { label: "Investigating", dot: "bg-amber-500", pill: "bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20" },
@@ -92,7 +94,7 @@ const SEVERITY_COLORS = {
    low:      "bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-blue-500/20",
 };
 
-function IncidentCard({ incident, expanded, onToggle }) {
+function IncidentCard({ incident, expanded, onToggle, onViewDetails, onAddUpdate }) {
    const statusObj = INCIDENT_STATUS[incident.status];
    const severityColor = SEVERITY_COLORS[incident.severity];
    const isActive = ["investigating", "identified", "monitoring"].includes(incident.status);
@@ -183,14 +185,22 @@ function IncidentCard({ incident, expanded, onToggle }) {
                   )}
                </div>
                <div className="mt-4 flex gap-2">
-                  <button className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-950 transition-colors duration-150 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800">
+                  <button
+                     onClick={() => onViewDetails(incident)}
+                     className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-950 transition-colors duration-150 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800"
+                  >
                      <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19H4v-3L16.5 3.5z" /></svg>
                      View Details
                   </button>
-                  <button className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-950 transition-colors duration-150 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800">
-                     <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                     Add Update
-                  </button>
+                  {isActive && (
+                     <button
+                        onClick={() => onAddUpdate(incident)}
+                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-950 transition-colors duration-150 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800"
+                     >
+                        <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                        Add Update
+                     </button>
+                  )}
                </div>
             </div>
          )}
@@ -202,11 +212,38 @@ export default function Incidents() {
    const [expanded, setExpanded] = useState(null);
    const [filter, setFilter] = useState("all");
 
+   // Modal state
+   const [selectedIncident, setSelectedIncident] = useState(null);
+   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+   const [isAddUpdateModalOpen, setIsAddUpdateModalOpen] = useState(false);
+
    const activeIncidents = INCIDENTS.filter((inc) => ["investigating", "identified", "monitoring"].includes(inc.status));
    const resolvedIncidents = INCIDENTS.filter((inc) => inc.status === "resolved");
 
    const filteredIncidents =
       filter === "all" ? INCIDENTS : filter === "active" ? activeIncidents : resolvedIncidents;
+
+   const handleViewDetails = (incident) => {
+      setSelectedIncident(incident);
+      setIsDetailsModalOpen(true);
+   };
+
+   const handleAddUpdate = (incident) => {
+      setSelectedIncident(incident);
+      setIsAddUpdateModalOpen(true);
+   };
+
+   const handleSaveUpdate = (updateData) => {
+      console.log("Update saved:", updateData, "for incident:", selectedIncident?.key);
+      setIsAddUpdateModalOpen(false);
+      // TODO: Call API to save update
+   };
+
+   const handleDeleteIncident = (incidentKey) => {
+      console.log("Delete incident:", incidentKey);
+      setIsDetailsModalOpen(false);
+      // TODO: Call API to delete incident
+   };
 
    return (
       <div className="px-4 py-12 md:px-8 md:py-16 bg-[#0A0A0A]">
@@ -278,6 +315,8 @@ export default function Incidents() {
                         incident={incident}
                         expanded={expanded}
                         onToggle={setExpanded}
+                        onViewDetails={handleViewDetails}
+                        onAddUpdate={handleAddUpdate}
                      />
                   ))
                ) : (
@@ -288,6 +327,24 @@ export default function Incidents() {
                   </div>
                )}
             </div>
+
+            {/* Modals */}
+            <IncidentDetailsModal
+               isOpen={isDetailsModalOpen}
+               onClose={() => setIsDetailsModalOpen(false)}
+               incident={selectedIncident}
+               onDelete={handleDeleteIncident}
+               onAddUpdate={() => {
+                  setIsDetailsModalOpen(false);
+                  setIsAddUpdateModalOpen(true);
+               }}
+            />
+            <AddUpdateModal
+               isOpen={isAddUpdateModalOpen}
+               onClose={() => setIsAddUpdateModalOpen(false)}
+               onSave={handleSaveUpdate}
+               incidentTitle={selectedIncident?.title}
+            />
 
          </div>
       </div>

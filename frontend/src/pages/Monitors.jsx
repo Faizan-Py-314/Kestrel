@@ -1,7 +1,17 @@
+import { useState } from "react";
 import MonitorsTable from "../components/MonitorsTable";
 import Search from "../components/Search";
+import NewMonitorModal from "../components/NewMonitorModal";
 
 export default function Monitors() {
+   const [isNewMonitorOpen, setIsNewMonitorOpen] = useState(false);
+
+   const handleNewMonitor = (formData) => {
+      console.log("New monitor created:", formData);
+      setIsNewMonitorOpen(false);
+      // TODO: Call API to create monitor
+   };
+
    return (
       <section aria-labelledby="monitors-title" className=" px-4 py-12 md:px-8 md:py-16 bg-[#0A0A0A]">
          <div className="mx-auto max-w-5xl">
@@ -23,7 +33,7 @@ export default function Monitors() {
                   </div>
                </div>
                <div className="flex items-center gap-2">
-                  <button type="button" className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-xs transition-colors duration-150 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px motion-reduce:transition-none dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-50">
+                  <button type="button" onClick={() => setIsNewMonitorOpen(true)} className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-xs transition-colors duration-150 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px motion-reduce:transition-none dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-50">
                      <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
                      New monitor
                   </button>
@@ -53,6 +63,8 @@ export default function Monitors() {
 
             <Search/>
             <MonitorsTable/>
+
+            <NewMonitorModal isOpen={isNewMonitorOpen} onClose={() => setIsNewMonitorOpen(false)} onSave={handleNewMonitor} />
          </div>
       </section>
    );

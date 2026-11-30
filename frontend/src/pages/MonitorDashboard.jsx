@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import EditMonitorModal from "../components/EditMonitorModal";
 
 // 24 hourly latency readings (ms). Each point maps to x = i*(600/23), y = 200-(v/500)*200
 const LATENCY_VALUES = [182, 169, 178, 171, 165, 189, 171, 177, 161, 181, 167, 185, 170, 160, 178, 163, 171, 155, 162, 148, 164, 153, 158, 165];
@@ -29,6 +30,16 @@ const RECENT_LOGS = [
 const MonitorDashboard = () => {
     const plotRef = useRef(null);
     const [hover, setHover] = useState(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
+
+    const [monitorData, setMonitorData] = useState({
+        key: "stripe-payments",
+        name: "Stripe Payments API",
+        endpoint: "https://api.stripe.com/v1/charges",
+        method: "GET",
+        frequency: "1",
+        timeout: "10",
+    });
 
     const onPlotMove = (event) => {
         const last = LATENCY_VALUES.length - 1;
@@ -42,14 +53,24 @@ const MonitorDashboard = () => {
         return { xPct, yPct, ms: LATENCY_VALUES[hover], date: LATENCY_DATES[hover], flip: xPct > 60 };
     })();
 
+    const handleSaveMonitor = (formData) => {
+        setMonitorData((prev) => ({ ...prev, ...formData }));
+        setIsEditOpen(false);
+    };
+
+    const handleDeleteMonitor = (key) => {
+        alert(`Monitor ${key} deleted successfully.`);
+        setIsEditOpen(false);
+    };
+
     return (
-        <main className="@container mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="@container mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 bg-[#0A0A0A]">
 
             {/* ── Header ───────────────────────────────────────────── */}
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">Stripe Payments API</h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">{monitorData.name}</h1>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-green-700 ring-1 ring-green-600/20 ring-inset dark:bg-green-500/10 dark:text-green-400 dark:ring-green-500/20">
                             <span aria-hidden="true" className="relative flex size-1.5">
                                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-75 motion-reduce:animate-none"></span>
@@ -58,14 +79,18 @@ const MonitorDashboard = () => {
                             Up
                         </span>
                     </div>
-                    <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">https://api.stripe.com/v1/charges · Checked every 1 min · Updated just now</p>
+                    <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{monitorData.endpoint} · Checked every {monitorData.frequency} min · Updated just now</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <button type="button" className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-neutral-200 bg-white px-3.5 text-sm font-medium whitespace-nowrap text-neutral-950 shadow-xs transition-colors duration-150 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800 dark:focus-visible:outline-zinc-50">
                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" /></svg>
                         Test now
                     </button>
-                    <button type="button" className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-xs transition-colors duration-150 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-50">
+                    <button
+                        type="button"
+                        onClick={() => setIsEditOpen(true)}
+                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-xs transition-colors duration-150 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:translate-y-px dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-50"
+                    >
                         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z" /></svg>
                         Edit monitor
                     </button>
@@ -279,6 +304,15 @@ const MonitorDashboard = () => {
                     </table>
                 </div>
             </section>
+
+            {/* Edit Monitor Modal */}
+            <EditMonitorModal
+                isOpen={isEditOpen}
+                onClose={() => setIsEditOpen(false)}
+                onSave={handleSaveMonitor}
+                onDelete={handleDeleteMonitor}
+                monitor={monitorData}
+            />
 
         </main>
     );
