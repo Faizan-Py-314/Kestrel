@@ -15,13 +15,32 @@ const TRIGGERS = [
    { key: "resolved", label: "Issue Resolved" },
 ];
 
+const MONITORS = [
+   { key: "all", label: "All Monitors (Global)" },
+   { key: "api-prod", label: "Production API" },
+   { key: "web-prod", label: "Web App" },
+   { key: "auth", label: "Auth Service" },
+   { key: "payments", label: "Payments Gateway" },
+   { key: "cdn", label: "CDN Edge" },
+   { key: "db-replica", label: "DB Read Replica" },
+   { key: "workers", label: "Background Workers" },
+   { key: "smtp", label: "Email (SMTP)" },
+   { key: "storage", label: "Object Storage" },
+   { key: "search", label: "Search Service" },
+];
+
 export default function EditAlertModal({ isOpen, onClose, onSave, onDelete, alertObj }) {
    const [formData, setFormData] = useState(
-      alertObj || { name: "", description: "", trigger: "down", channels: [], cooldown: "5" }
+      alertObj || { name: "", description: "", trigger: "down", monitor: "all", channels: [], cooldown: "5" }
    );
 
    useEffect(() => {
-      if (alertObj) setFormData(alertObj);
+      if (alertObj) {
+         setFormData({
+            monitor: "all",
+            ...alertObj,
+         });
+      }
    }, [alertObj]);
 
    useEffect(() => {
@@ -67,7 +86,7 @@ export default function EditAlertModal({ isOpen, onClose, onSave, onDelete, aler
          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 backdrop-blur-xs p-4"
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-         <div className="w-full max-w-md rounded-xl bg-white shadow-lg ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-neutral-800">
+         <div className="w-full max-w-md rounded-xl bg-white shadow-lg ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-neutral-800 max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between gap-4 px-6 pt-6">
                <div>
@@ -114,21 +133,40 @@ export default function EditAlertModal({ isOpen, onClose, onSave, onDelete, aler
                   />
                </div>
 
-               <div>
-                  <label htmlFor="ea-trigger" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
-                     Trigger Event
-                  </label>
-                  <select
-                     id="ea-trigger"
-                     name="trigger"
-                     value={formData.trigger}
-                     onChange={handleChange}
-                     className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
-                  >
-                     {TRIGGERS.map((t) => (
-                        <option key={t.key} value={t.key}>{t.label}</option>
-                     ))}
-                  </select>
+               <div className="grid grid-cols-2 gap-4">
+                  <div>
+                     <label htmlFor="ea-monitor" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
+                        Target Monitor
+                     </label>
+                     <select
+                        id="ea-monitor"
+                        name="monitor"
+                        value={formData.monitor || "all"}
+                        onChange={handleChange}
+                        className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
+                     >
+                        {MONITORS.map((m) => (
+                           <option key={m.key} value={m.key}>{m.label}</option>
+                        ))}
+                     </select>
+                  </div>
+
+                  <div>
+                     <label htmlFor="ea-trigger" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
+                        Trigger Event
+                     </label>
+                     <select
+                        id="ea-trigger"
+                        name="trigger"
+                        value={formData.trigger}
+                        onChange={handleChange}
+                        className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
+                     >
+                        {TRIGGERS.map((t) => (
+                           <option key={t.key} value={t.key}>{t.label}</option>
+                        ))}
+                     </select>
+                  </div>
                </div>
 
                <div>

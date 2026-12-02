@@ -7,11 +7,20 @@ const STATUSES = [
    { key: "resolved",      label: "Resolved" },
 ];
 
+const SEVERITIES = [
+   { key: "critical", label: "Critical" },
+   { key: "high",     label: "High" },
+   { key: "medium",   label: "Medium" },
+   { key: "low",      label: "Low" },
+];
+
 export default function AddUpdateModal({ isOpen, onClose, onSave, incidentTitle }) {
    const [formData, setFormData] = useState({
       title: "",
       description: "",
       status: "investigating",
+      severity: "high",
+      impact: "",
    });
 
    // Close on Escape
@@ -30,7 +39,7 @@ export default function AddUpdateModal({ isOpen, onClose, onSave, incidentTitle 
    const handleSubmit = (e) => {
       e.preventDefault();
       onSave(formData);
-      setFormData({ title: "", description: "", status: "investigating" });
+      setFormData({ title: "", description: "", status: "investigating", severity: "high", impact: "" });
    };
 
    if (!isOpen) return null;
@@ -40,7 +49,7 @@ export default function AddUpdateModal({ isOpen, onClose, onSave, incidentTitle 
          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/40 backdrop-blur-xs p-4"
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-         <div className="w-full max-w-md rounded-xl bg-white shadow-lg ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-neutral-800">
+         <div className="w-full max-w-md rounded-xl bg-white shadow-lg ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-neutral-800 max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between gap-4 px-6 pt-6">
                <div>
@@ -94,21 +103,55 @@ export default function AddUpdateModal({ isOpen, onClose, onSave, incidentTitle 
                   />
                </div>
 
+               <div className="grid grid-cols-2 gap-4">
+                  <div>
+                     <label htmlFor="upd-status" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
+                        Incident Status
+                     </label>
+                     <select
+                        id="upd-status"
+                        name="status"
+                        value={formData.status}
+                        onChange={handleChange}
+                        className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
+                     >
+                        {STATUSES.map((s) => (
+                           <option key={s.key} value={s.key}>{s.label}</option>
+                        ))}
+                     </select>
+                  </div>
+
+                  <div>
+                     <label htmlFor="upd-severity" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
+                        Severity
+                     </label>
+                     <select
+                        id="upd-severity"
+                        name="severity"
+                        value={formData.severity}
+                        onChange={handleChange}
+                        className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50 capitalize"
+                     >
+                        {SEVERITIES.map((sev) => (
+                           <option key={sev.key} value={sev.key}>{sev.label}</option>
+                        ))}
+                     </select>
+                  </div>
+               </div>
+
                <div>
-                  <label htmlFor="upd-status" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
-                     Update Status to
+                  <label htmlFor="upd-impact" className="block text-sm font-medium text-neutral-950 dark:text-neutral-50">
+                     Impact Description
                   </label>
-                  <select
-                     id="upd-status"
-                     name="status"
-                     value={formData.status}
+                  <input
+                     id="upd-impact"
+                     name="impact"
+                     type="text"
+                     placeholder="e.g., Latency increased for ~10% of requests"
+                     value={formData.impact}
                      onChange={handleChange}
-                     className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
-                  >
-                     {STATUSES.map((s) => (
-                        <option key={s.key} value={s.key}>{s.label}</option>
-                     ))}
-                  </select>
+                     className="mt-1.5 block w-full rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-950 outline-1 -outline-offset-1 outline-neutral-200 placeholder:text-neutral-500 hover:outline-neutral-300 focus:outline-2 focus:-outline-offset-2 focus:outline-zinc-950 dark:bg-neutral-800 dark:text-neutral-50 dark:outline-neutral-700 dark:placeholder:text-neutral-400 dark:hover:outline-neutral-600 dark:focus:outline-zinc-50"
+                  />
                </div>
 
                <div className="mt-6 flex gap-2 pt-2">
